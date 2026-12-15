@@ -14,3 +14,29 @@
 
 /* Keep the slider scale aligned with the full track inside the route card. */
 .route-dates .target-slider-scale{display:flex;flex-direction:row;justify-content:space-between;align-items:center;width:100%;gap:0}
+
+/* Price slider scale: pin the maximum label to the far-right edge. */
+.route-dates .target-editor .target-slider-scale{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:100%;gap:0}
+.route-dates .target-editor .target-slider-scale span:last-child{text-align:right;margin-left:auto}
+.route-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.configure-trip{border:1px solid #397568;background:#173a35;color:#70e5c2;border-radius:20px;padding:7px 11px;font:600 10px 'DM Sans';cursor:pointer;white-space:nowrap}
+.configure-trip:hover{background:#1d4941}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#050b14cc;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)}
+.settings-modal{width:min(100%,520px);background:#111e30;border:1px solid #30435c;border-radius:18px;padding:25px;box-shadow:0 24px 80px #0008}
+.settings-modal-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.settings-modal-head h3{font:700 21px Manrope;margin:7px 0 0}
+.modal-close{border:0;background:#1d2d42;color:#aebdd0;border-radius:9px;width:32px;height:32px;font-size:22px;cursor:pointer;line-height:1}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.settings-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.settings-field>span{font-size:11px;color:#b6c4d6;font-weight:600}
+.settings-field input,.settings-field select{width:100%;min-width:0;background:#0c1727;border:1px solid #34475f;border-radius:9px;color:#f1f6fc;padding:11px 12px;font:500 13px 'DM Sans';outline:none;color-scheme:dark}
+.settings-field input:focus,.settings-field select:focus{border-color:#5ee0b5;box-shadow:0 0 0 2px #5ee0b522}
+.settings-field small{font-size:9px;color:#778ba3}
+.settings-frequency{grid-column:1/-1}
+.settings-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:24px;padding-top:18px;border-top:1px solid #29384c}
+.cancel-settings,.save-settings{border-radius:9px;padding:10px 14px;font:600 11px 'DM Sans';cursor:pointer}
+.cancel-settings{background:#1b2a3e;border:1px solid #34465e;color:#c1ccda}
+.save-settings{background:#55d9b0;border:1px solid #55d9b0;color:#09231c}
+.save-settings:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){.route-actions{justify-content:flex-start;margin-top:14px}.settings-modal{padding:20px}.settings-grid{gap:13px}}
+@media(max-width:420px){.settings-grid{grid-template-columns:1fr}.settings-frequency{grid-column:auto}.settings-modal-actions button{flex:1}}
