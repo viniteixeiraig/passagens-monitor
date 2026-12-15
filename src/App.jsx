@@ -15,6 +15,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [targetDraft, setTargetDraft] = useState('500');
+  const [savingTarget, setSavingTarget] = useState(false);
 
   async function loadData() {
     if (!supabase) { setLoading(false); setError('Configure as variáveis do Supabase na Vercel para conectar o painel ao banco.'); return; }
@@ -23,6 +25,7 @@ export default function App() {
     if (monitorError) { setError('Não foi possível carregar o monitor. Verifique as permissões e as políticas de acesso do Supabase.'); setLoading(false); setRefreshing(false); return; }
     const current = monitors?.[0];
     setMonitor(current || null);
+    if (current) setTargetDraft(String(current.target_total_brl ?? 500));
     if (current) {
       const [history, events] = await Promise.all([
         supabase.from('price_checks').select('*').eq('monitor_id', current.id).order('checked_at', { ascending: true }).limit(90),
@@ -35,6 +38,28 @@ export default function App() {
   }
 
   useEffect(() => { loadData(); }, []);
+
+  async function saveTarget() {
+    const value = Number(String(targetDraft).replace(',', '.'));
+    if (!monitor || !Number.isFinite(value) || value <= 0) {
+      setError('Informe uma meta maior que zero.');
+      return;
+    }
+    setSavingTarget(true);
+    const { data, error: updateError } = await supabase
+      .from('monitors')
+      .update({ target_total_brl: value })
+      .eq('id', monitor.id)
+      .select()
+      .single();
+    if (updateError) setError('Não foi possível salvar a meta. Tente novamente.');
+    else {
+      setMonitor(data);
+      setTargetDraft(String(data.target_total_brl));
+      setError('');
+    }
+    setSavingTarget(false);
+  }
   const prices = checks.map(item => Number(item.total_price_brl)).filter(Number.isFinite);
   const lowest = prices.length ? Math.min(...prices) : null;
   const latest = checks.length ? Number(checks[checks.length - 1].total_price_brl) : null;
@@ -46,7 +71,7 @@ export default function App() {
     <header className="topbar"><a className="brand" href="#"><span className="brand-mark">✈</span><span>rota<span className="brand-light">certa</span></span></a><div className="top-actions"><span className="status"><i /> Monitor configurado</span><button className="refresh" onClick={loadData} disabled={refreshing}>↻ <span>Atualizar</span></button></div></header>
     <section className="intro"><div><div className="eyebrow">SEU RADAR DE PASSAGENS</div><h1>Encontre o momento<br className="mobile-break"/> certo para voar.</h1><p>Acompanhamento de preço da sua viagem, sem precisar pesquisar todo dia.</p></div><div className="plane-art" aria-hidden="true">✈</div></section>
     {error && <div className="notice">{error}</div>}
-    <section className="route-card"><div className="route-heading"><div><span className="eyebrow">SUA VIAGEM</span><h2>Florianópolis <span>→</span> São Paulo</h2><p>FLN <span className="dot">•</span> CGH · {monitor?.passengers || 1} passageiro</p></div><span className="round-trip">IDA E VOLTA</span></div><div className="route-dates"><div><span>IDA</span><strong>{date(monitor?.departure_date)}</strong></div><div className="date-divider" /><div><span>VOLTA</span><strong>{date(monitor?.return_date)}</strong></div><div className="date-divider" /><div><span>META DE PREÇO</span><strong>{money(target)}</strong></div></div></section>
+    <section className="route-card"><div className="route-heading"><div><span className="eyebrow">SUA VIAGEM</span><h2>Florianópolis <span>→</span> São Paulo</h2><p>FLN <span className="dot">•</span> CGH · {monitor?.passengers || 1} passageiro</p></div><span className="round-trip">IDA E VOLTA</span></div><div className="route-dates"><div><span>IDA</span><strong>{date(monitor?.departure_date)}</strong></div><div className="date-divider" /><div><span>VOLTA</span><strong>{date(monitor?.return_date)}</strong></div><div className="date-divider" /><div className="target-editor"><label htmlFor="target-price">META DE PREÇO (R$)</label><div className="target-input-row"><input id="target-price" type="number" min="1" step="10" value={targetDraft} onChange={event => setTargetDraft(event.target.value)} /><button onClick={saveTarget} disabled={savingTarget || !monitor}>{savingTarget ? 'Salvando...' : 'Salvar'}</button></div></div></div></section>
     <section className="metrics">
       <article className="metric-card"><span className="metric-label">MENOR PREÇO ENCONTRADO</span><strong className="metric-value">{loading ? '...' : lowest === null ? '—' : money(lowest)}</strong><span className="metric-foot">Desde o início do monitoramento</span></article>
       <article className="metric-card"><span className="metric-label">ÚLTIMO PREÇO CONSULTADO</span><strong className="metric-value">{loading ? '...' : latest === null ? '—' : money(latest)}</strong><span className="metric-foot">{checks.length ? 'Valor total por passageiro' : 'Aguardando primeira consulta real'}</span></article>
